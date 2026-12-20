@@ -1,29 +1,127 @@
-# ECRformer
+<div align="center">
 
-**[ECRformer: An efficient cloud removal Transformer with semantic-decoupled learning for multimodal satellite imagery](https://doi.org/10.1016/j.isprsjprs.2026.04.009)**<br>
-*ISPRS Journal of Photogrammetry and Remote Sensing*, 237 (2026), 323–338
+<img src="assets/banner.jpg" width="100%" alt="ECRformer combines cloudy optical imagery and SAR to recover structure and render texture">
 
-[Zaiyan Zhang](https://zzaiyan.github.io/)<sup>a</sup>, Jie Li<sup>a,✉</sup>, Yuanqi Liang<sup>b</sup>, Jining Yan<sup>d</sup>, Yi Xiao<sup>e</sup>, Xin Su<sup>c</sup>, Qiangqiang Yuan<sup>a,✉</sup>
+## ECRformer: An Efficient Cloud Removal Transformer with Semantic-Decoupled Learning for Multimodal Satellite Imagery
 
-<sup>a,b,c</sup> Wuhan University · <sup>d</sup> China University of Geosciences (Wuhan) · <sup>e</sup> Zhengzhou University · ✉ Corresponding authors
+**[ISPRS Journal of Photogrammetry and Remote Sensing](https://doi.org/10.1016/j.isprsjprs.2026.04.009), 237 (2026), 323–338**
 
-[Paper PDF](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf) · [Project](https://zzaiyan.com/ecrformer/) · [Checkpoints](pretrained/) · [SEN12MS-CR](https://patricktum.github.io/cloud_removal/sen12mscr/) · [Run one patch](#run-one-patch) · [Citation](#citation)
+[Zaiyan Zhang](https://zzaiyan.github.io/)<sup>a</sup>, Jie Li<sup>a,\*</sup>, Yuanqi Liang<sup>b</sup>, Jining Yan<sup>d</sup>, Yi Xiao<sup>e</sup>, Xin Su<sup>c</sup>, Qiangqiang Yuan<sup>a,\*</sup>
 
-ECRformer estimates 13 optical bands from a cloudy Sentinel-2 patch and co-registered Sentinel-1 radar. Follow the curved road in the first row. In the second row, dense clouds hide most of the fields. The model recovers some boundaries but misses fine details visible in the reference.
+<sup>a</sup> SGG, Wuhan University<br>
+<sup>b</sup> SRSIE, Wuhan University<br>
+<sup>c</sup> SAI, Wuhan University<br>
+<sup>d</sup> SCS, China University of Geosciences (Wuhan)<br>
+<sup>e</sup> SCSAI, Zhengzhou University<br>
+<sup>\*</sup> Corresponding authors
 
-[![Cloudy optical, SAR, ECRformer and clear reference for roads and farmland](assets/comparison.webp)](assets/comparison.webp)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF-orange.svg)](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf)
+[![Project](https://img.shields.io/badge/Project-Page-007C83.svg)](https://zzaiyan.com/ecrformer/)
+[![Checkpoints](https://img.shields.io/badge/Weights-Full_%26_Light-3972B8.svg)](pretrained/)
+[![SEN12MS-CR](https://img.shields.io/badge/Data-SEN12MS--CR-green.svg)](https://patricktum.github.io/cloud_removal/sen12mscr/)
+[![License](https://img.shields.io/badge/License-GPL--3.0-lightgrey.svg)](LICENSE)
 
-*SEN12MS-CR test scenes from [Fig. 5(b,d)](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=8) of Zhang et al. (2026). Cropped RGB and radar previews from the published comparison. See also [five cloud-cover ranges](assets/example_via_cloud_coverage.svg) (Fig. 7, no reference row).*
+[Updates](#updates) · [Overview](#overview) · [Results](#results) · [Model Zoo](#model-zoo) · [Quick Start](#quick-start) · [Evaluation](#evaluation) · [Training](#training) · [Citation](#citation)
 
-## Run one patch
+</div>
 
-Both checkpoints ship with the repository. Run from the repository root. The CPU example was checked with Python 3.12, PyTorch 2.7.1, torchvision 0.22.1, Lightning 2.6.5 and rasterio 1.5.2. For CUDA, install the matching PyTorch and torchvision wheels first.
+> **Cloud removal with optical and radar imagery.** ECRformer estimates 13 Sentinel-2 bands from a cloudy observation and co-registered Sentinel-1 radar. [Compare four scenes](https://zzaiyan.com/ecrformer/#compare) or [run one patch](#quick-start) with the included weights.
+
+## Updates
+
+- **2026-12** · Launched the [project page](https://zzaiyan.com/ecrformer/) and added [single-patch inference](predict.py) from a radar and cloudy optical pair.
+- **2026-11** · Fixed ROI matching to prevent leakage between training, validation and test splits.
+- **2026-05** · Updated the evaluation script, visualization notebook and pretrained weights.
+- **2026-04** · ECRformer was accepted by *ISPRS Journal of Photogrammetry and Remote Sensing*.
+- **2026-03** · Released the code.
+- **2025-11** · Created the repository.
+
+## Overview
+
+Radar traces field boundaries through clouds. Clear parts of the optical image supply color and texture. ECRformer uses the two sensors together to estimate structure and texture.
+
+- **Efficient attention.** Cross-Covariance Attention (XCA) mixes feature channels. Multi-Dilation Window Attention (MDWA) gathers spatial context at several scales, from narrow roads to large fields.
+- **Semantic-Decoupled Feature Learning (SDFL).** During training, auxiliary supervision emphasizes structural similarity (SSIM) in the encoder and pixel accuracy (L1) in the decoder to refine texture.
+
+<p align="center">
+  <a href="assets/ecrformer.png"><img src="assets/ecrformer.png" width="96%" alt="U-shaped ECRformer backbone with structure supervision in the encoder and texture supervision in the decoder"></a><br>
+  <em><a href="https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=4">Figure 2</a> · ECRformer architecture and intermediate training targets.</em>
+</p>
+
+## Results
+
+### Roads and farmland
+
+<p align="center">
+  <a href="assets/comparison.webp"><img src="assets/comparison.webp" width="744" alt="Cloudy optical, SAR, ECRformer and clear reference for a road junction and farmland"></a><br>
+  <em><a href="https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=8">Figure 5(b,d)</a> · Crops from two SEN12MS-CR test scenes. The rightmost column shows the clear reference.</em>
+</p>
+
+Follow the curved road into the junction in the first row. In the second, compare the outline of the central field with the clear reference. [Zoom in and switch between Full and Light](https://zzaiyan.com/ecrformer/#compare).
+
+### Different cloud cover conditions
+
+<p align="center">
+  <a href="assets/example_via_cloud_coverage.svg"><img src="assets/example_via_cloud_coverage.svg" width="96%" alt="Five cloud cover ranges from 0–20% to 80–100%, with SAR, cloudy optical and ECRformer predictions in three rows"></a><br>
+  <em><a href="https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=10">Figure 7</a> · Each column shows one scene. From top to bottom, the rows show SAR input, cloudy optical input and the ECRformer prediction.</em>
+</p>
+
+ECRformer averages **36.75 dB** PSNR at 0–20% cloud cover and **30.09 dB** at 80–100%, compared with 29.89 dB for EMRDM in the highest range ([Table 2](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=10)). SAR misalignment also reduces accuracy ([Figure 15](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=14)).
+
+### Accuracy and efficiency
+
+<p align="center">
+  <a href="assets/table1.png"><img src="assets/table1.png" width="100%" alt="Paper results for SEN12MS-CR and LuojiaSET-OSFCR, including MAE, SAM, PSNR, SSIM and LPIPS"></a><br>
+  <em><a href="https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=7">Table 1</a> · Test results on SEN12MS-CR and cross-domain results on LuojiaSET-OSFCR. Select the table to enlarge it.</em>
+</p>
+
+The paper reports **PSNR (dB) / SSIM** on two test sets. Higher is better for both metrics.
+
+| Test set | Light | Full |
+| --- | ---: | ---: |
+| SEN12MS-CR | 32.75 / 0.920 | **33.37 / 0.932** |
+| LuojiaSET | 32.41 / 0.918 | **33.05 / 0.929** |
+
+For comparison, EMRDM scored 32.14 / 0.924 on SEN12MS-CR and 32.15 / 0.921 on [LuojiaSET-OSFCR](https://github.com/RSIIPAC/LuojiaSET-OSFCR). The paper uses LuojiaSET-OSFCR for cross-domain testing. The evaluation commands below use the SEN12MS-CR loader.
+
+## Model Zoo
+
+Both checkpoints ship in [pretrained/](pretrained/). Use the matching config for evaluation and training.
+
+- **Light** · [light.ckpt](https://raw.githubusercontent.com/zzaiyan/ECRformer/master/pretrained/light.ckpt) · [`ecrformer_light`](config/ecrformer_light_config.py)
+- **Full** · [full.ckpt](https://raw.githubusercontent.com/zzaiyan/ECRformer/master/pretrained/full.ckpt) · [`ecrformer`](config/ecrformer_config.py)
+
+| Cost | Light | Full |
+| --- | ---: | ---: |
+| Parameters | 3.70 M | 11.29 M |
+| FLOPs | 35.78 G | 102.47 G |
+| GPU hours | 78.4 | 142.1 |
+
+[Table 5](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=13) reports these costs on a server with four NVIDIA RTX 4090 GPUs. GPU hours measure training cost. EMRDM used 39.13 M parameters, 417.85 G FLOPs and 231.7 GPU hours.
+
+<details>
+<summary>Architecture settings</summary>
+
+| Setting | Light | Full |
+| --- | ---: | ---: |
+| Embedding width | 32 | 48 |
+| Blocks per stage | 2, 2, 1 | 2, 3, 2 |
+| Bottleneck blocks | 1 | 2 |
+| Refinement blocks | 2 | 4 |
+
+</details>
+
+## Quick Start
+
+Run from the repository root. The CPU example uses **Python 3.12**. For CUDA, install matching PyTorch and torchvision wheels first.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+### Run one patch
 
 Obtain the **spring** S1 and S2 cloudy archives from [SEN12MS-CR](https://patricktum.github.io/cloud_removal/sen12mscr/) using the provider's download instructions. Extract them under one directory. The example uses **scene 106, patch 30** in the test split. Only the two named TIFFs are needed for prediction.
 
@@ -37,18 +135,20 @@ python predict.py \
 
 The CPU command prints the output shape and range. Open `results/light/pred.png` for a B4/B3/B2 preview (3× brightness, clipped for display). `pred.npy` contains all 13 bands as float32 in **(13, 256, 256)** order, before display clipping. Add `--gpu 0` for CUDA. For the larger network, use `--variant full --output-dir results/full`.
 
-| Variant | Config | Weights | Width | Blocks incl. bottleneck | Refinement |
-| --- | --- | --- | ---: | --- | ---: |
-| light | `ecrformer_light` | [light.ckpt](pretrained/light.ckpt) | 32 | 2, 2, 1, 1 | 2 |
-| full | `ecrformer` | [full.ckpt](pretrained/full.ckpt) | 48 | 2, 3, 2, 2 | 4 |
+**CPU check on spring 106 / p30.** The predictions ranged from 0.00114 to 0.36954 for Light and 0.00058 to 0.37527 for Full. These values come from one test patch exported locally to TIFF. They may vary slightly across platforms.
 
-As a single-patch check, the spring 106 / p30 test arrays produced ranges of about [0.00114, 0.36954] (Light) and [0.00058, 0.37527] (Full) on CPU. The arrays were exported to TIFF locally. Values may vary slightly across platforms.
+<details>
+<summary>Tested environment, alignment and preprocessing</summary>
 
-Use co-registered 256 × 256 patches in the original band order and units. Matching grid metadata alone cannot guarantee alignment. The released loader clips **both** SAR channels to [−25, 0] dB and optical bands to [0, 10000], then scales each to [0, 1]. Section 4.1.1 specifies a different lower bound for VH (−35 dB). The two entry points here use the released normalization.
+The CPU check used Python 3.12, PyTorch 2.7.1, torchvision 0.22.1, PyTorch Lightning 2.6.5 and rasterio 1.5.2.
 
-## Evaluate and train
+Use co-registered 256 × 256 patches in the original band order and units. Check that corresponding landmarks line up in both images. The released loader clips **both** SAR channels to [−25, 0] dB and optical bands to [0, 10000], then scales each to [0, 1]. Section 4.1.1 specifies a different lower bound for VH (−35 dB). Both `predict.py` and `test.py` use the released normalization.
 
-For evaluation, add the clear S2 archive. Keep matching filenames across all three trees. For the example above the target is `ROIs1158_spring_s2/s2_106/ROIs1158_spring_s2_106_p30.tif`. The [loader](data/sen12mscr_dataset.py) indexes complete triplets by ROI and skips missing pairs. Verify the printed count. The first evaluation may download VGG16 weights for RGB LPIPS.
+</details>
+
+## Evaluation
+
+Evaluation requires a **clear S2 reference** for each input pair. Add the clear S2 archive under the same root, matching the season, scene and patch ID. For the example above, the target is `ROIs1158_spring_s2/s2_106/ROIs1158_spring_s2_106_p30.tif`. The [loader](data/sen12mscr_dataset.py) indexes complete triplets by ROI and skips missing pairs. Verify the printed count. The first evaluation may download VGG16 weights for RGB LPIPS.
 
 ```bash
 python test.py --config ecrformer_light --ckpt-path pretrained/light.ckpt \
@@ -59,11 +159,19 @@ python test.py --config ecrformer --ckpt-path pretrained/full.ckpt \
 
 With just the example triplet, expect one row for `ROIs1158_spring_s2_106_p30` in `results/<config>/test/metrics.csv`. With more files, `--max-samples 1` takes the first indexed sample. Remove that limit for the complete test split and use `--gpu 0` for CUDA. Choose `--export-format none` for metrics only.
 
-- `summary.json` reports the count and means of RMSE, MAE, PSNR (dB), SAM (degrees), SSIM and LPIPS.
-- `pred_npz/` and `pred_rgb/` hold per-patch predictions. Set the matching configuration in [the notebook](visualize_predictions.ipynb) to inspect predictions, targets and errors.
-- Without `--ckpt-path`, evaluation searches the latest experiment version, preferring `last.ckpt`.
+<details>
+<summary>Metrics, exports, visualization and checkpoint selection</summary>
 
-For training, unpack **all seasons** under the same root. [Default splits](config/base_config.py) use train and val for fitting, test for evaluation. Use separate run names or `--no-resume` to start fresh.
+- `summary.json` reports the count and means of RMSE, MAE, PSNR (dB), SAM (degrees), SSIM and LPIPS.
+- `pred_npz/` and `pred_rgb/` hold per-patch predictions. Set the matching configuration in [the notebook](visualize_predictions.ipynb) to inspect SAR, cloudy RGB, predictions, targets and errors for multiple samples. The notebook uses the same RGB rendering as `test.py` and can compute per-band statistics from the NPZ exports.
+- Without `--ckpt-path`, evaluation searches the latest experiment version, preferring `last.ckpt`.
+- The default [raw TIFF loader](data/sen12mscr_dataset.py) expects the S1, cloudy S2 and clear S2 trees shown above. The [NPZ loader](data/npz_dataset.py) remains available for legacy workflows.
+
+</details>
+
+## Training
+
+For training, unpack **all seasons** under the same root. [Default splits](config/base_config.py) use train and val for fitting, test for evaluation. Use separate run names (for example, `--name my_experiment`) or `--no-resume` to start fresh.
 
 ```bash
 python train.py --config ecrformer --gpu 0 --no-resume
@@ -71,27 +179,7 @@ python train.py --config ecrformer_light --gpu 0 --no-resume
 tensorboard --logdir experiments/
 ```
 
-Both configurations accumulate 16 examples per optimizer step on one GPU (4 × 4 or 8 × 2). The public [training loop](train.py) uses AdamW and MultiStepLR. Section 4.1.3 describes a validation-plateau schedule. The included checkpoints are for evaluation. Resume training from a Lightning training checkpoint.
-
-## How it works
-
-[![U-shaped network with encoder structure supervision and decoder texture supervision](assets/ecrformer.png)](assets/ecrformer.png)
-
-[Figure 2](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=4) · [Concept banner](assets/banner.jpg)
-
-Radar helps trace boundaries through clouds. Cross-covariance attention mixes feature channels, while multi-dilation window attention samples spatial context at several scales. Semantic-Decoupled Feature Learning (SDFL) supervises intermediate encoder outputs with an emphasis on structure (SSIM) and decoder outputs with an emphasis on texture (L1). These auxiliary targets are used during training.
-
-## Reported results
-
-[Table 1](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=7) · [Table 5](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=13) · PSNR (dB) / SSIM ↑ · [Complete comparison](assets/table1.png)
-
-| Model | SEN12MS-CR test | LuojiaSET-OSFCR | Params ↓ | FLOPs ↓ | GPU hours ↓ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| EMRDM | 32.14 / 0.924 | 32.15 / 0.921 | 39.13 M | 417.85 G | 231.7 |
-| ECRformer-Light | 32.75 / 0.920 | 32.41 / 0.918 | 3.70 M | 35.78 G | 78.4 |
-| ECRformer | 33.37 / 0.932 | 33.05 / 0.929 | 11.29 M | 102.47 G | 142.1 |
-
-These are paper results. The authors used a server with four RTX 4090 GPUs. GPU hours measure training cost. [LuojiaSET-OSFCR](https://github.com/RSIIPAC/LuojiaSET-OSFCR) is a cross-domain test set without a dedicated loader here. Dense cloud and SAR misalignment reduce accuracy (Table 2 and Fig. 15). Treat reconstructed details as estimates.
+TensorBoard logs and training checkpoints go under `experiments/`. Both configurations accumulate 16 examples per optimizer step on one GPU (4 × 4 or 8 × 2). The public [training loop](train.py) uses AdamW and MultiStepLR. Section 4.1.3 describes a validation-plateau schedule. The included checkpoints are for evaluation. Resume training from a Lightning training checkpoint.
 
 ## Citation
 
