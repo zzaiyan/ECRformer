@@ -8,11 +8,8 @@
 
 [Zaiyan Zhang](https://zzaiyan.github.io/)<sup>a</sup>, Jie Li<sup>a,\*</sup>, Yuanqi Liang<sup>b</sup>, Jining Yan<sup>d</sup>, Yi Xiao<sup>e</sup>, Xin Su<sup>c</sup>, Qiangqiang Yuan<sup>a,\*</sup>
 
-<sup>a</sup> SGG, Wuhan University<br>
-<sup>b</sup> SRSIE, Wuhan University<br>
-<sup>c</sup> SAI, Wuhan University<br>
-<sup>d</sup> SCS, China University of Geosciences (Wuhan)<br>
-<sup>e</sup> SCSAI, Zhengzhou University<br>
+Wuhan University (<sup>a</sup>&nbsp;SGG · <sup>b</sup>&nbsp;SRSIE · <sup>c</sup>&nbsp;SAI)<br>
+<sup>d</sup>&nbsp;SCS, China University of Geosciences (Wuhan) · <sup>e</sup>&nbsp;SCSAI, Zhengzhou University<br>
 <sup>\*</sup> Corresponding authors
 
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-orange.svg)](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf)
