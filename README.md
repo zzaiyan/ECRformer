@@ -11,10 +11,7 @@
 
 ECRformer estimates 13 optical bands from a cloudy Sentinel-2 patch and co-registered Sentinel-1 radar. Follow the curved road in the first row. In the second row, dense clouds hide most of the fields. The model recovers some boundaries but misses fine details visible in the reference.
 
-| Cloudy | SAR | ECRformer | Clear reference |
-| :---: | :---: | :---: | :---: |
-| ![Road under clouds](assets/b-cloudy.webp) | ![Road in SAR](assets/b-sar.webp) | ![Reconstructed road](assets/b-full.webp) | ![Reference road](assets/b-label.webp) |
-| ![Fields under clouds](assets/d-cloudy.webp) | ![Fields in SAR](assets/d-sar.webp) | ![Reconstructed fields](assets/d-full.webp) | ![Reference fields](assets/d-label.webp) |
+[![Cloudy optical, SAR, ECRformer and clear reference for roads and farmland](assets/comparison.webp)](assets/comparison.webp)
 
 *SEN12MS-CR test scenes from [Fig. 5(b,d)](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf#page=8) of Zhang et al. (2026). Cropped RGB and radar previews from the published comparison. See also [five cloud-cover ranges](assets/example_via_cloud_coverage.svg) (Fig. 7, no reference row).*
 
