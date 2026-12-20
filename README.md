@@ -7,7 +7,7 @@
 
 <sup>a,b,c</sup> Wuhan University · <sup>d</sup> China University of Geosciences (Wuhan) · <sup>e</sup> Zhengzhou University · ✉ Corresponding authors
 
-[Paper PDF](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf) · [Checkpoints](pretrained/) · [SEN12MS-CR](https://patricktum.github.io/cloud_removal/sen12mscr/) · [Run one patch](#run-one-patch) · [Citation](#citation)
+[Paper PDF](https://zzaiyan.github.io/assets/pubs/ecrformer.pdf) · [Project](https://zzaiyan.com/ecrformer/) · [Checkpoints](pretrained/) · [SEN12MS-CR](https://patricktum.github.io/cloud_removal/sen12mscr/) · [Run one patch](#run-one-patch) · [Citation](#citation)
 
 ECRformer estimates 13 optical bands from a cloudy Sentinel-2 patch and co-registered Sentinel-1 radar. Follow the curved road in the first row. In the second row, dense clouds hide most of the fields. The model recovers some boundaries but misses fine details visible in the reference.
 
