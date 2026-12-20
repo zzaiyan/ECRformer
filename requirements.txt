@@ -9,3 +9,4 @@ tqdm
 matplotlib
 Pillow
 lpips
+rasterio
