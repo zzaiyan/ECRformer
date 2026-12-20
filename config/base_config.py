@@ -1,3 +1,4 @@
+import os
 from argparse import Namespace
 from typing import Any
 
@@ -17,7 +18,7 @@ class BaseConfig(Namespace):
         # 数据集
         self.dataset = Namespace(
             name='sen12mscr',
-            root=r"/data/zzy/SEN12MS-CR", # replace with actual path
+            root=os.environ.get("SEN12MSCR_ROOT", r"/data/zzy/SEN12MS-CR"),
             split=["train", "val", "test"],
             train_ratio=0.8, # enabled when split only contains one element
             data_range=1.0,
